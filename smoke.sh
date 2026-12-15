@@ -2,9 +2,14 @@
 set -eu
 adb shell input keyevent 82
 adb install Mesero.apk
+adb logcat -c
 adb shell am start -W -n co.andre.mesero/.Main
-sleep 7
-adb shell uiautomator dump /sdcard/view.xml
-adb pull /sdcard/view.xml view.xml
-grep -q 'Nueva mesa' view.xml || { cat view.xml; adb logcat -d | grep -E 'chromium|FATAL EXCEPTION'; exit 1; }
-echo 'Android 15 - Inicio correcto'
+for i in {1..20}; do
+  if adb logcat -d -s MeseroStartup:I | grep 'Service ready=true'; then
+    echo 'Android 15 - Inicio, catálogo y puente local correctos'
+    exit 0
+  fi
+  sleep 2
+done
+adb logcat -d -s MeseroStartup:I chromium:E AndroidRuntime:E
+exit 1

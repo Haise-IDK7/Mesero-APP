@@ -31,6 +31,10 @@ public class Main extends Activity {
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView view,String url){
+                view.evaluateJavascript("document.querySelector('#page').innerText.includes('Nueva mesa') && menu.length===210 && !!window.Device",
+                    ok->android.util.Log.i("MeseroStartup","Service ready="+ok));
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
         });
         web.setWebChromeClient(new WebChromeClient());
