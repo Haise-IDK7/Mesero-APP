@@ -1,0 +1,23 @@
+name: Android
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls "$ANDROID_HOME/build-tools" && ls "$ANDROID_HOME/platforms"
+      - if: hashFiles('build.sh') != ''
+        run: |
+          python3 -m pip install pillow
+          python3 photos.py
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('Mesero.apk') != ''
+        with:
+          name: Mesero
+          path: |
+            Mesero.apk
+            referencias.txt
+            muestra.jpg
