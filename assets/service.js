@@ -46,6 +46,7 @@ function header(title,sub='',back=false){
  return `<header>${art}<div class="row">${back?`<button aria-label="Volver" style="padding:0" onclick="goBack()">${icon('back')}</button>`:''}<span class="eyebrow grow">El Otoño &nbsp; ✦ &nbsp; Servicio</span></div><h1>${title}</h1><div class="sub">${sub}</div></header>`
 }
 function go(s,keep=false){
+ if(screen!==s)$("#notice").textContent=""
  const y=keep?scrollY:0
  screen=s;rollover()
  const nav=$('nav')

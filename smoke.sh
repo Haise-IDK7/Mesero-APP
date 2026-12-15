@@ -1,8 +1,9 @@
 #!/bin/bash
 set -eu
-export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 sudo chmod 666 /dev/kvm
 image="system-images;android-35;google_apis;x86_64"
+yes | sdkmanager --licenses >/dev/null || true
 sdkmanager "$image" "emulator" >/dev/null
 echo no | avdmanager create avd -n test -k "$image" --force
 emulator -avd test -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > /tmp/emulator.log 2>&1 &

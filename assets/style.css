@@ -54,3 +54,4 @@ input,select,.search{background:#fffef9;width:100%;padding:13px;border-radius:13
 #notice:not(:empty){padding:12px 17px}
 @media(max-width:360px){.grid{grid-template-columns:repeat(5,1fr)}.product img{width:57px;height:57px}.seg button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.product .round{height:44px}.line{min-width:0}

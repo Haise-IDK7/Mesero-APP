@@ -14,6 +14,7 @@ jobs:
       - run: |
           npm install --no-save playwright-core
           node test.cjs
+          node stress.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
