@@ -7,18 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ls "$ANDROID_HOME/build-tools" && ls "$ANDROID_HOME/platforms"
-      - if: hashFiles('photos.py') != ''
-        run: |
+      - run: |
           python3 -m pip install pillow
           python3 photos.py
-          if test -f build.sh; then bash build.sh; fi
+          bash build.sh
+      - run: |
+          npm install --no-save playwright-core
+          node test.cjs
       - uses: actions/upload-artifact@v4
-        if: hashFiles('muestra.jpg') != ''
+        if: always()
         with:
           name: Mesero
           path: |
             Mesero.apk
             referencias.txt
-            muestra.jpg
-
+            *.jpg
