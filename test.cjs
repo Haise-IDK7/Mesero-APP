@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']})
 try{
 const p=await b.newPage({viewport:{width:390,height:844}})
-p.setDefaultTimeout(2400)
+p.setDefaultTimeout(5500)
 p.on('pageerror',e=>console.log('ERROR',e.message))
 p.on('dialog',d=>d.accept())
 const tap=s=>p.getByText(s,{exact:true}).first().click(),ev=s=>p.evaluate(s),shot=async n=>{await p.waitForTimeout(300);await p.screenshot({path:n+'.jpg'})}

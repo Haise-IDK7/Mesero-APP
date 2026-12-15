@@ -19,7 +19,7 @@ const total=items=>items.reduce((v,i)=>v+menu[i.id].price,0)
 const device=window.Device
 let db=JSON.parse((device?device.read():localStorage.service)||'null') ||
  {tables:[],closed:[],day:today(),off:[],limits:[20,8,3]}
-let screen='home',current,form,cart=[],category='',query='',filter=0,toastTimer
+let screen='home',current,draft,cart=[],category='',query='',filter=0,toastTimer
 function toast(message){
  clearTimeout(toastTimer);$('#notice').textContent=message
  toastTimer=setTimeout(()=>$('#notice').textContent='',2300)
@@ -86,30 +86,30 @@ function bill(t){return t.room?(t.paid?'Firmada':'Sin firma'):(t.paid?'Pagada':'
 function openTable(i){current=db.tables[i];go('order')}
 function start(edit=false){
  if(!edit)current=null
- form=edit?{...current}:{room:true,name:'',code:'',num:0,cut:false}
+ draft=edit?{...current}:{room:true,name:'',code:'',num:0,cut:false}
  cart=[];go(edit?'edit':'new')
 }
 function segment(labels,value,action){
  return `<div class="seg">${labels.map((x,i)=>`<button class="${i===+value?'selected':''}" onclick="${action(i)}">${x}</button>`).join('')}</div>`
 }
 function setup(){
- let f=form
+ let f=draft
  return header(current?'Editar mesa':'Nueva mesa','Cuenta y datos del servicio',true)+
- segment(['Habitación','Contado'],!f.room,i=>`if(form.room!==${!i}){form.room=${!i};form.code='';go(screen,true)}`)+
+ segment(['Habitación','Contado'],!f.room,i=>`if(draft.room!==${!i}){draft.room=${!i};draft.code='';go(screen,true)}`)+
  `<label for="code">${f.room?'Número de habitación':'Documento de identidad (opcional)'}</label>
- <input autocomplete="off" id="code" maxlength="24" value="${esc(f.code)}" oninput="form.code=this.value">
- <label for="person">A nombre de</label><input id="person" autocomplete="off" maxlength="64" value="${esc(f.name)}" oninput="form.name=this.value">
+ <input autocomplete="off" id="code" maxlength="24" value="${esc(f.code)}" oninput="draft.code=this.value">
+ <label for="person">A nombre de</label><input id="person" autocomplete="off" maxlength="64" value="${esc(f.name)}" oninput="draft.name=this.value">
  <div class="row"><h2>Mesa ${f.num||''}</h2><small>Tachadas · ocupadas</small></div>
- <div class="grid">${Array.from({length:29},(_,i)=>i+1).map(n=>`<button ${db.tables.some(t=>t!==current&&t.num===n)?'disabled':''} class="${f.num===n?'selected':''}" onclick="form.num=${n};go(screen,true)">${n}</button>`).join('')}</div>
- <label>Cubiertos</label>${segment(['Hay que llevar','Ya tiene'],f.cut,i=>`form.cut=${!!i};go(screen,true)`)}
+ <div class="grid">${Array.from({length:29},(_,i)=>i+1).map(n=>`<button ${db.tables.some(t=>t!==current&&t.num===n)?'disabled':''} class="${f.num===n?'selected':''}" onclick="draft.num=${n};go(screen,true)">${n}</button>`).join('')}</div>
+ <label>Cubiertos</label>${segment(['Hay que llevar','Ya tiene'],f.cut,i=>`draft.cut=${!!i};go(screen,true)`)}
  <button class="primary wide" onclick="accept()">${current?'Guardar cambios':'Elegir productos'} ${icon('next')}</button>`
 }
 function accept(){
- form.name=form.name.trim();form.code=form.code.trim()
- if(!form.name||(!form.code&&form.room)||!form.num)return toast('Completa los datos y selecciona una mesa')
+ draft.name=draft.name.trim();draft.code=draft.code.trim()
+ if(!draft.name||(!draft.code&&draft.room)||!draft.num)return toast('Completa los datos y selecciona una mesa')
  if(current){
-  if(current.room!==form.room||current.code!==form.code||current.name!==form.name)form.paid=false
-  Object.assign(current,form);save();schedule();go('order')
+  if(current.room!==draft.room||current.code!==draft.code||current.name!==draft.name)draft.paid=false
+  Object.assign(current,draft);save();schedule();go('order')
  }else catalog(false)
 }
 function catalog(stock){
@@ -118,7 +118,7 @@ function catalog(stock){
 }
 function listing(){
  let stock=screen==='stock'
- return header(stock?'Carta del día':'Mesa '+(current||form).num,stock?'Toca un producto para agotar o reactivar hoy.':'Selecciona productos · Fotos de referencia',true)+
+ return header(stock?'Carta del día':'Mesa '+(current||draft).num,stock?'Toca un producto para agotar o reactivar hoy.':'Selecciona productos · Fotos de referencia',true)+
  `<div class="stick"><div class="search">${icon('search')}<input type="search" aria-label="Buscar" value="${esc(query)}" placeholder="Buscar en toda la carta" oninput="query=this.value;category='';filter=0;results();scrollTo(0,this.parentNode.parentNode.offsetTop)"></div><div id="filters"></div></div><div id="products"></div>${stock?'':'<div class="dock" id="summary"></div>'}`
 }
 function results(){
@@ -162,7 +162,7 @@ function choose(id){
 }
 
 function basket(){
- return header('Revisar pedido','Mesa '+(current||form).num+' · Una nota por unidad',true)+cart.map((i,j)=>`<div class="panel">
+ return header('Revisar pedido','Mesa '+(current||draft).num+' · Una nota por unidad',true)+cart.map((i,j)=>`<div class="panel">
  <div class="row"><div class="grow"><h3>${menu[i.id].name}</h3><small>${menu[i.id].category} · ${money(menu[i.id].price)}</small></div>
  <button class="round" aria-label="Quitar" onclick="cart.splice(${j},1);go(cart.length?'basket':'menu',true)">${icon('minus')}</button>
  <button class="round" aria-label="Repetir" onclick="cart.splice(${j},0,{...cart[${j}]});go('basket',true)">${icon('add')}</button></div>
@@ -175,7 +175,7 @@ function submitOrder(){
  if(cart.some(i=>db.off.includes(i.id)))return toast('Retira los productos agotados')
  const at=Date.now()
  if(!current){
-  current={...form,items:[],at};db.tables.push(current)
+  current={...draft,items:[],at};db.tables.push(current)
  }
  current.paid=false
  current.items.push(...cart.map(i=>({...i,at})))
@@ -222,7 +222,7 @@ function closeTable(cancel){
  if(!confirm((cancel?'¿Cancelar sin registrar el cobro de':'¿Cerrar')+' la mesa '+t.num+'? Se borrarán sus datos personales.'))return
  if(!cancel)db.closed.unshift({num:t.num,at:Date.now(),room:t.room,sum:total(t.items)})
  db.tables=db.tables.filter(x=>x!==t)
- current=form=null;save();schedule();go('home')
+ current=draft=null;save();schedule();go('home')
 }
 function shift(){
  return header('Mi turno','Resumen local · Sin propina')+

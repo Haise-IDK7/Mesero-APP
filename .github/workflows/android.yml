@@ -22,3 +22,7 @@ jobs:
             Mesero.apk
             referencias.txt
             *.jpg
+      - name: Instalar y abrir en Android 15
+        if: always()
+        timeout-minutes: 7
+        run: bash smoke.sh
