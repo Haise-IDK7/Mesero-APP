@@ -1,0 +1,6 @@
+out/
+*.jks
+*.apk*
+assets/*.jpg
+referencias.txt
+muestra.jpg

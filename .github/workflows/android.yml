@@ -8,16 +8,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ls "$ANDROID_HOME/build-tools" && ls "$ANDROID_HOME/platforms"
-      - if: hashFiles('build.sh') != ''
+      - if: hashFiles('photos.py') != ''
         run: |
           python3 -m pip install pillow
           python3 photos.py
-          bash build.sh
+          if test -f build.sh; then bash build.sh; fi
       - uses: actions/upload-artifact@v4
-        if: hashFiles('Mesero.apk') != ''
+        if: hashFiles('muestra.jpg') != ''
         with:
           name: Mesero
           path: |
             Mesero.apk
             referencias.txt
             muestra.jpg
+
