@@ -23,7 +23,14 @@ jobs:
             Mesero.apk
             referencias.txt
             *.jpg
+      - name: Habilitar aceleración del emulador
+        run: sudo chmod 666 /dev/kvm
       - name: Instalar y abrir en Android 15
-        if: always()
-        timeout-minutes: 7
-        run: bash smoke.sh
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-boot-timeout: 170
+          script: bash smoke.sh
